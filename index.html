@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CYBERVERSE | Learn Cybersecurity</title>
+<style>
+:root{--bg:#030a1c;--card:#0a1738;--line:#1c3d7a;--blue:#1677ff;--cyan:#22e4ff;--ink:#e6f4ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(700px 500px at 50% 0,#0d2c66,var(--bg) 70%) fixed var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#030a1cee;border-bottom:1px solid var(--line);padding:10px 14px}
+.brand{font-weight:800;letter-spacing:4px;color:var(--cyan)}
+nav{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;margin-top:8px}
+nav a{color:var(--ink);text-decoration:none;padding:4px 12px;border:1px solid var(--line);border-radius:20px}
+nav a.on{background:var(--blue);border-color:var(--cyan)}
+main{max-width:860px;margin:auto;padding:16px;min-height:75vh;animation:in .4s}
+h1{font-size:40px;letter-spacing:3px;margin:8px 0;text-align:center;text-shadow:0 0 18px var(--blue)}
+.center{text-align:center}
+canvas{display:block;margin:auto;width:min(300px,80vw);aspect-ratio:1}
+.btn{display:inline-block;font:inherit;font-weight:700;padding:10px 18px;margin:4px;border-radius:10px;border:1px solid var(--cyan);background:linear-gradient(135deg,var(--blue),#06b6d4);color:#fff;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);text-decoration:none}
+.card:active{transform:scale(.96);border-color:var(--cyan)}
+.card b{display:block;color:var(--cyan)}.card i{font-size:28px;font-style:normal}
+input{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+progress{width:100%;height:14px;accent-color:var(--cyan)}
+footer{text-align:center;padding:18px;border-top:1px solid var(--line);font-size:13px}
+footer b{display:block;color:var(--cyan)}
+#stage{position:relative;height:60vh;border:1px solid var(--cyan);border-radius:14px;overflow:hidden;box-shadow:0 0 24px #1677ff66;touch-action:none;background:#020817}
+#stage canvas{width:100%;height:100%;aspect-ratio:auto}
+#holo{position:absolute;left:10px;right:10px;bottom:10px;padding:12px;border:1px solid var(--cyan);border-radius:12px;background:#06234acc}
+#holo[hidden]{display:none}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+</style></head><body>
+<header><span class="brand">🌐 CYBERVERSE</span><nav id="nav"></nav></header>
+<main id="app"></main>
+<footer>PROJECT 02 · AL HASHMI GAMING STUDIO<b>Created &amp; Developed by M Ali Mehdi Hashmi × Al Hashmi Gaming Studio</b></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+<script>
+const CHAPTERS=[
+['Cybersecurity Fundamentals','What is cybersecurity?|Confidentiality, integrity, availability|Common attackers|Your digital footprint'],
+['Internet Safety','Safe browsing|Privacy settings|Public Wi-Fi|Reporting online problems'],
+['Password Security','Strong passphrases|Password managers|Multi-factor authentication|Account recovery'],
+['Phishing & Malware Awareness','Spotting phishing|Types of malware|Safe downloads|What to do after a bad click'],
+['Encryption & Decryption','Plaintext and ciphertext|Symmetric keys|Public and private keys|Hashing'],
+['Network Security','How networks are exposed|Securing home Wi-Fi|VPN basics|Updates and patching'],
+['Firewalls & Digital Defense','What a firewall does|Allow and block rules|Layers of defense|Backups'],
+['Digital Forensics Basics','Digital evidence|Chain of custody|Reading logs and metadata|Writing a report']];
+const WORLD=[['🎓','Academy','academy','8 chapters and 32 lessons'],['🔑','Password Center','password','Password security'],['🔐','Encryption Center','encryption','Encrypt and decrypt'],['⚠️','Threat Center','threat','Spot online threats'],['🛡️','Defense Center','defense','Firewall rules'],['🔎','Forensics Center','forensics','Investigate fictional evidence']];
+const $=s=>document.querySelector(s);
+let data={name:'',seen:[]};
+try{Object.assign(data,JSON.parse(localStorage.getItem('cyberverse'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('cyberverse',JSON.stringify(data))}catch(e){}};
+const cards=()=>'<div class="grid">'+WORLD.map(w=>`<a class="card" href="#${w[2]}"><i>${w[0]}</i><b>${w[1]}</b>${w[3]}</a>`).join('')+'</div>';
+const refresh=()=>dispatchEvent(new HashChangeEvent('hashchange'));
+function render(){
+  const page=location.hash.slice(1)||'home',app=$('#app');
+  $('#nav').innerHTML=[['home','Home'],['dashboard','Dashboard'],['academy','Academy'],['world','Cyber World']].map(n=>`<a href="#${n[0]}" class="${page===n[0]?'on':''}">${n[1]}</a>`).join('');
+  const ch=page.match(/^chapter-([0-7])$/),w=WORLD.find(x=>x[2]===page);
+  if(page==='dashboard'){
+    const n=data.seen.length;
+    app.innerHTML=`<h2>Your dashboard</h2><p id="hello"></p><input id="name" placeholder="Your name"> <button class="btn" id="keep">Save name</button>
+    <div class="card"><b>Chapters explored: ${n} of 8</b><progress max="8" value="${n}"></progress>32 lessons · 5 virtual labs</div>
+    <p><a class="btn" href="#academy">Continue learning</a><button class="btn" id="wipe">Reset progress</button></p>`;
+    $('#hello').textContent=data.name?'Welcome, '+data.name+'!':'Welcome, cadet!';
+    $('#keep').onclick=()=>{data.name=$('#name').value.trim().slice(0,30);save();refresh()};
+    let armed=false;
+    $('#wipe').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to reset';return}data={name:'',seen:[]};save();refresh()};
+  }else if(page==='academy'){
+    app.innerHTML='<h2>Cyber Academy</h2><div class="grid">'+CHAPTERS.map((c,i)=>`<a class="card" href="#chapter-${i}"><b>Chapter ${i+1} ${data.seen.includes(i)?'✓':''}</b>${c[0]}</a>`).join('')+'</div>';
+  }else if(ch){
+    const i=+ch[1];
+    if(!data.seen.includes(i)){data.seen.push(i);save()}
+    app.innerHTML=`<h2>${CHAPTERS[i][0]}</h2><ol>${CHAPTERS[i][1].split('|').map(l=>`<li>${l}</li>`).join('')}</ol><p class="card">Full lessons, demos and quizzes arrive in Phase 3.</p><a class="btn" href="#academy">All chapters</a>`;
+  }else if(page==='world'){
+    app.innerHTML='<h2>Cyber World</h2><p id="hint">Drag to look around, pinch to zoom, tap a building.</p><div id="stage"><div id="holo" hidden></div></div><p><button class="btn" id="overview">Overview</button></p>'+cards();city();
+  }else if(w){
+    app.innerHTML=`<h2>${w[0]} ${w[1]}</h2><p class="card">${w[3]}. This safe simulation lab will be built in Phase 4.</p><a class="btn" href="#world">Back to Cyber World</a>`;
+  }else{
+    app.innerHTML=`<canvas id="globe" width="600" height="600" aria-label="Rotating digital globe"></canvas><h1>CYBERVERSE</h1>
+    <p class="center">Learn Cybersecurity. Explore Digital Defense.</p><p class="center"><a class="btn" href="#academy">Start learning</a><a class="btn" href="#world">Explore world</a></p><h2>Cyber World</h2>${cards()}`;
+  }
+  scrollTo(0,0);
+}
+// 3D globe: points on a sphere, rotated and projected
+const pts=Array.from({length:420},(_,i)=>{const y=1-2*(i+.5)/420,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
+function spin(t){
+  requestAnimationFrame(spin);
+  const c=$('#globe');if(!c)return;
+  const g=c.getContext('2d'),a=t/2600;g.clearRect(0,0,600,600);
+  g.shadowColor='#1677ff';g.shadowBlur=30;g.strokeStyle='#1677ff';g.lineWidth=3;
+  g.beginPath();g.arc(300,300,230,0,7);g.stroke();g.shadowBlur=0;
+  const p=pts.map(([x,y,z])=>[300+(x*Math.cos(a)+z*Math.sin(a))*230,300+y*230,z*Math.cos(a)-x*Math.sin(a)]);
+  p.forEach(([x,y,z],i)=>{
+    g.globalAlpha=z>0?.95:.2;g.fillStyle=i%9?'#1677ff':'#22e4ff';g.beginPath();g.arc(x,y,i%9?3:6,0,7);g.fill();
+    if(i%18===0&&z>0&&p[i+21]&&p[i+21][2]>0){g.strokeStyle='#22e4ff';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(p[i+21][0],p[i+21][1]);g.stroke()}
+  });
+  g.globalAlpha=1;
+}
+
+// Phase 2: 3D cyber city
+let S;
+function makeCity(){
+  const T=THREE,scene=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.1,200),ren=new T.WebGLRenderer({antialias:true});
+  ren.setPixelRatio(Math.min(devicePixelRatio,1.5));scene.background=new T.Color(0x020817);
+  scene.add(new T.AmbientLight(0x6688cc,.9));const sun=new T.DirectionalLight(0x22e4ff,.7);sun.position.set(5,10,6);scene.add(sun);
+  scene.add(new T.GridHelper(40,40,0x1677ff,0x0c2a5e));
+  const mesh=(geo,color,x,y,z,parent,flat)=>{const m=new T.Mesh(geo,flat?new T.MeshBasicMaterial({color}):new T.MeshLambertMaterial({color}));m.position.set(x,y,z);(parent||scene).add(m);return m};
+  const label=text=>{const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.font='bold 42px sans-serif';g.textAlign='center';g.fillStyle='#22e4ff';g.fillText(text,256,62,500);
+    const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true}));sp.scale.set(4.6,.86,1);return sp};
+  const core=mesh(new T.SphereGeometry(1.1,14,10),0x22e4ff,0,3,0,null,true);core.material.wireframe=true;
+  const builds=WORLD.map((w,i)=>{
+    const a=i/6*Math.PI*2,x=Math.sin(a)*7,z=Math.cos(a)*7,h=[2.6,3.4,3,2.2,2.8,2.4][i];
+    const geo=i===1||i===3?new T.CylinderGeometry(1,1.2,h,i===3?3:16):new T.BoxGeometry(2,h,2);
+    const b=mesh(geo,0x123a7a,x,h/2,z);
+    for(let y=-h/2+.4;y<h/2;y+=.6)mesh(new T.BoxGeometry(2.08,.08,2.08),i%2?0x1677ff:0x22e4ff,0,y,0,b,true);
+    const roof=[new T.ConeGeometry(1.5,1,4),new T.SphereGeometry(.7,12,8),new T.BoxGeometry(1,1,1),new T.ConeGeometry(.8,1.4,3),new T.SphereGeometry(1,12,8),new T.CylinderGeometry(.2,.5,1.4,8)][i];
+    mesh(roof,0x22e4ff,0,h/2+.5,0,b,true);
+    const tag=label(w[1]);tag.position.y=h/2+2;b.add(tag);
+    const from=new T.Vector3(0,.1,0),to=new T.Vector3(x,.1,z);
+    scene.add(new T.Line(new T.BufferGeometry().setFromPoints([from,to]),new T.LineBasicMaterial({color:0x22e4ff})));
+    return{w,mesh:b,from,to,dot:mesh(new T.SphereGeometry(.18,8,6),0xffffff,0,.2,0,null,true)};
+  });
+  S={ren,cam,scene,builds,core,angle:.5,dist:22,goal:22,look:new T.Vector3(),aim:new T.Vector3(0,1,0),ray:new T.Raycaster()};
+  const el=ren.domElement,pts=new Map();let moved=0,gap=0;
+  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);moved=pts.size>1?99:0;gap=0};
+  el.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);
+    if(pts.size>1){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(gap)S.goal=Math.max(9,Math.min(34,S.goal*gap/d));gap=d;return}
+    moved+=Math.abs(e.clientX-o.clientX)+Math.abs(e.clientY-o.clientY);S.angle-=(e.clientX-o.clientX)*.008};
+  el.onpointercancel=e=>pts.delete(e.pointerId);
+  el.onpointerup=e=>{pts.delete(e.pointerId);if(moved>8)return;const r=el.getBoundingClientRect();
+    S.ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
+    const hit=S.ray.intersectObjects(S.builds.map(b=>b.mesh))[0];if(hit)focusOn(S.builds.find(b=>b.mesh===hit.object))};
+}
+function focusOn(b){
+  if(!b)return;
+  S.aim.set(b.to.x,1.5,b.to.z);S.goal=10;S.angle=Math.atan2(b.to.x,b.to.z);
+  const h=$('#holo');h.hidden=false;
+  h.innerHTML=`<b>${b.w[0]} ${b.w[1]}</b><br>${b.w[3]}<br><a class="btn" href="#${b.w[2]}">Enter</a><button class="btn" id="shut">Close</button>`;
+  $('#shut').onclick=overview;
+}
+function overview(){S.aim.set(0,1,0);S.goal=22;const h=$('#holo');if(h)h.hidden=true}
+function city(){
+  if(!window.THREE){$('#stage').hidden=true;$('#overview').hidden=true;$('#hint').textContent='3D needs internet. Turn it on and reload, or use the buttons below.';return}
+  try{if(!S)makeCity()}catch(e){$('#stage').hidden=true;$('#hint').textContent='3D could not start on this device. Use the buttons below.';return}
+  $('#stage').prepend(S.ren.domElement);$('#overview').onclick=overview;overview();
+}
+function fly(t){
+  requestAnimationFrame(fly);
+  const st=$('#stage');if(!S||!st||!st.clientWidth)return;
+  if(S.w!==st.clientWidth||S.h!==st.clientHeight){S.w=st.clientWidth;S.h=st.clientHeight;S.ren.setSize(S.w,S.h,false);S.cam.aspect=S.w/S.h;S.cam.updateProjectionMatrix()}
+  S.look.lerp(S.aim,.07);S.dist+=(S.goal-S.dist)*.07;
+  S.cam.position.set(S.look.x+Math.sin(S.angle)*S.dist,S.dist*.55,S.look.z+Math.cos(S.angle)*S.dist);S.cam.lookAt(S.look);
+  S.core.rotation.y=t/1500;S.builds.forEach((b,i)=>b.dot.position.lerpVectors(b.from,b.to,(t/1600+i/6)%1));
+  S.ren.render(S.scene,S.cam);
+}
+requestAnimationFrame(fly);
+addEventListener('hashchange',render);render();requestAnimationFrame(spin);
+</script><script>
+(()=>{
+// title~explanation~real example~practice~question~right~wrong~wrong
+const L=[`What is cybersecurity?~Cybersecurity protects devices, networks, accounts and data from damage or unauthorised access. It combines people, habits and technology.~A screen lock stops a stranger reading your messages if your phone is lost.~List three accounts or devices you would hate to lose.~What does cybersecurity protect?~Devices, networks and data~Only computers in offices~Only passwords
+Confidentiality, integrity, availability~The CIA triad: confidentiality keeps data private, integrity keeps it correct, availability keeps it usable when needed.~Changing exam marks without permission breaks integrity.~For a school portal, write one risk to each of the three.~A website is down. Which is affected?~Availability~Confidentiality~Integrity
+Common attackers~Attackers include scammers after money, criminal groups, insiders misusing access and hacktivists with a cause. Most attacks exploit simple mistakes.~A scammer sends a fake prize message to thousands of numbers.~Recall a scam message and write what it wanted.~An employee misusing their own access is an~Insider~Update~Firewall
+Your digital footprint~Posts, searches, sign-ups and photos leave a trail. It can be copied and may stay online even after you delete it.~A birthday post can reveal the answer to a security question.~Search your own name and note what strangers can see.~A deleted post is~Possibly still copied elsewhere~Always gone forever~Encrypted automatically`,
+`Safe browsing~Check the address before signing in. HTTPS encrypts the connection, but a scam site can use HTTPS too.~paypa1.com with the digit 1 imitates a real name.~Read three web addresses and find the main domain in each.~Does the padlock prove a site is honest?~No~Yes~Only at night
+Privacy settings~Apps decide who sees your profile, location and contacts. Give each app only the permissions it needs.~A torch app has no need for your contacts.~Review the permissions of two apps on your phone.~A calculator asks for your microphone. You should~Deny it~Allow everything~Share your password
+Public Wi-Fi~Public networks may be fake or shared with strangers. Confirm the network name and avoid sensitive work if unsure.~An attacker names a hotspot Free Cafe WiFi to lure people.~Turn off automatic joining of open networks.~Safer for banking on the go?~Your mobile data~Any open hotspot~A stranger's phone
+Reporting online problems~Save evidence, block the sender, report inside the app and tell a trusted person. Contact your bank quickly if money is involved.~A screenshot of a threat helps the platform act.~Find the report button in one app you use.~What should you do first with a scam message?~Keep evidence and report it~Reply angrily~Send it to friends`,
+`Strong passphrases~Length matters. Use several unrelated words and a different one for every account.~Four random words are stronger and easier to recall than P@ss1.~Invent a passphrase you will never actually use, and explain why it is strong.~Best choice?~A long unique passphrase~Your birthday~The same password everywhere
+Password managers~A manager creates and stores unique passwords. Protect it with a strong master passphrase and a second factor.~If one shop leaks, your other accounts stay separate.~Find the password manager built into your phone.~A manager helps you~Use unique passwords~Reuse one password~Skip logins
+Multi-factor authentication~MFA asks for something more than a password, such as an app code or security key. Never share a code.~A stolen password alone fails without your code.~Check whether your email has two-step verification.~A caller asks for your code. You~Refuse and hang up~Read it out~Text it
+Account recovery~Keep recovery email and phone current and store backup codes safely.~Backup codes get you in after losing a phone.~Check your recovery details for one account.~Backup codes belong~In a safe private place~In a public post~In your profile name`,
+`Spotting phishing~Phishing pushes you to act fast with fear or reward. Check sender, link and request through a route you already trust.~"Your account closes in 1 hour, click now."~Underline the pressure words in that example.~An urgent bank link arrives. You~Open the bank app yourself~Click it quickly~Reply with your PIN
+Types of malware~Viruses spread through files, worms spread by themselves, trojans pretend to be useful and ransomware locks data.~A free game installer secretly steals passwords: a trojan.~Match each of the four types to one sentence.~Malware that locks files for payment?~Ransomware~Worm~Cookie
+Safe downloads~Use official stores and vendor sites. Keep updates on and be wary of cracked software.~Cracked apps often carry hidden malware.~Check where your last app came from.~Safest source?~Official app store~Random pop-up~Forwarded file
+After a bad click~Disconnect, run a security scan, change passwords from a clean device and tell a trusted person.~Changing the email password first protects other resets.~Write your own four-step emergency card.~Change passwords from~A clean device~The infected one~A public kiosk`,
+`Plaintext and ciphertext~Plaintext is readable data. Encryption uses an algorithm and a key to turn it into ciphertext.~A Caesar shift turns CAT into FDW. It is only a learning toy, easily broken.~Encrypt DOG with a shift of 3.~Turning ciphertext back is called~Decryption~Deletion~Compression
+Symmetric keys~The same secret key encrypts and decrypts. It is fast, but both sides must get the key safely. AES is a common example.~A locked box where two friends hold identical keys.~Think of one safe and one unsafe way to share a key.~Symmetric encryption uses~One shared key~No key~Two unrelated passwords
+Public and private keys~A public key can be shared, while its private key stays secret. Data encrypted for the public key is opened with the private key.~Anyone can post into your mailbox; only you can open it.~Label which key you would publish.~Which key stays secret?~Private key~Public key~Both are published
+Hashing~A hash is a fixed-size fingerprint of data and is not designed to be reversed. Passwords are stored with salted, slow hashes.~A changed file gives a different hash.~Explain how hashing differs from encryption.~Can a hash be decrypted?~No, it is one-way~Yes, with any key~Only offline`,
+`How networks are exposed~Weak passwords, old software and open services give attackers a way in. Fewer exposed services means less risk.~A camera left on its default password can be taken over.~List the smart devices at home.~First thing to change on a new device?~Default password~Its colour~Screen brightness
+Securing home Wi-Fi~Use WPA3 or WPA2, a long Wi-Fi password, a changed admin password and updated firmware.~A guest network keeps visitors away from your own devices.~Check your router's security mode with its owner's permission.~Best Wi-Fi setting?~WPA3~Open network~WEP
+VPN basics~A VPN encrypts traffic between you and the VPN server. It does not stop phishing or make you anonymous.~Staff use a company VPN to reach office files.~Draw what is inside and outside the tunnel.~Does a VPN stop phishing?~No~Always~Only on phones
+Updates and patching~Updates fix known weaknesses. Turn on automatic updates and replace unsupported devices.~Attackers often target holes that already have a fix.~Check for updates on one device.~Why update?~To fix security flaws~To lose data~To weaken passwords`,
+`What a firewall does~A firewall permits or blocks traffic according to rules about addresses, ports and applications.~It works like a guard checking a visitor list.~Name one thing you would block and one you would allow.~A firewall filters~Network traffic~Sunlight~Keyboard typing
+Allow and block rules~Rules are commonly checked in order and the first match wins. A safe design denies whatever is not allowed.~Allow web traffic, then block all other incoming traffic.~Write two rules in the right order.~Safest default for incoming traffic?~Deny~Allow all~Random
+Layers of defense~No single control is perfect, so combine updates, passwords, MFA, firewalls and awareness.~If a password leaks, MFA still stands.~Name three layers protecting your email.~Defense in depth means~Several layers~One strong wall~No passwords
+Backups~Keep three copies, on two kinds of storage, with one away from the others. Test that restoring works.~An offline backup survives ransomware.~Back up one folder and open the copy.~A good backup is~Separate and tested~On the same disk only~Never checked`,
+`Digital evidence~Logs, files, messages and images can be evidence. Investigate only with proper authority.~A login record shows when an account was used.~List evidence in a fictional stolen-account case.~Before examining a device you need~Permission~A guess~A new password
+Chain of custody~Record who held evidence, when and why, so tampering can be ruled out.~A signed handover form for a USB drive.~Make a custody table for a fictional drive.~Chain of custody records~Who handled evidence~Only its price~Wi-Fi names
+Reading logs and metadata~Logs list events with times. Metadata describes a file, such as its date or device. Both can be wrong or altered.~Three failed logins then a success deserves a closer look.~Put four fictional events in time order.~Metadata is~Data about data~A virus~A cable
+Writing a report~State facts, method, findings and limits. Separate what you saw from what you conclude.~"Login at 02:10" is a fact; "the thief logged in" is a conclusion.~Write a three-line report of a fictional case.~A good report~Separates facts from opinions~Guesses a culprit~Hides the method`].map(c=>c.split('\n').map(l=>l.split('~')));
+const app=$('#app');
+function extra(){
+  const page=location.hash.slice(1),done=data.lessons||(data.lessons=[]),xp=data.xp||0;
+  $('#nav').insertAdjacentHTML('beforeend',`<a href="#game" class="${page==='game'?'on':''}">🎮 Game</a>`);
+  let m;
+  if(page==='dashboard')app.insertAdjacentHTML('beforeend',`<div class="card"><b>${xp} XP</b>${done.length} of 32 lesson quizzes passed</div>`);
+  else if((m=page.match(/^chapter-([0-7])$/))){
+    const c=+m[1];
+    app.innerHTML=`<h2>${CHAPTERS[c][0]}</h2><div class="grid">`+L[c].map((l,i)=>`<a class="card" href="#lesson-${c}-${i}"><b>Lesson ${i+1} ${done.includes(c+'-'+i)?'✓':''}</b>${l[0]}</a>`).join('')+'</div>';
+  }else if((m=page.match(/^lesson-([0-7])-([0-3])$/))){
+    const c=+m[1],i=+m[2],[t,why,ex,task,q,...o]=L[c][i];
+    app.innerHTML=`<h2>${t}</h2><p>${why}</p><div class="card"><b>Real-world example</b>${ex}</div><br><div class="card"><b>Practice activity</b>${task}</div><h3>Quiz: ${q}</h3><div id="opts"></div><p id="out"></p><a class="btn" href="#chapter-${c}">Chapter</a>`+(c<7||i<3?`<a class="btn" href="#lesson-${i<3?c:c+1}-${(i+1)%4}">Next</a>`:'');
+    o.map((text,k)=>[Math.random(),text,k]).sort((a,b)=>a[0]-b[0]).forEach(([,text,k])=>{
+      const b=document.createElement('button');b.className='btn';b.textContent=text;$('#opts').append(b);
+      b.onclick=()=>{if(k)return $('#out').textContent='Not quite. Try again.';
+        const id=c+'-'+i;if(!done.includes(id)){done.push(id);data.xp=(data.xp||0)+20;save()}$('#out').textContent='Correct! ✓ XP: '+data.xp};
+    });
+  }else if(page==='game')game();
+}
+// Cyber Guardian
+function game(){
+  app.innerHTML=`<h2>🎮 Cyber Guardian</h2><p>Drag to move. You fire automatically. Collect 5 keys 🔑, then enter the portal 🌀.</p><canvas id="arena" style="width:100%;max-width:420px;aspect-ratio:3/4;touch-action:none;border:2px solid var(--cyan);border-radius:14px"></canvas><div id="gate"></div>`;
+  const cv=$('#arena'),g=cv.getContext('2d');cv.width=360;cv.height=480;
+  const ZONES=[['Email Jungle','#06231c'],['Dark Web Caves','#170a2e'],['Ransomware Fortress','#2b0b14']];
+  const GATES=[['Urgent prize link. Do you click?','No','Yes'],['Share your login code with a caller?','Never','Sure'],['Best defense against ransomware?','Backups','Paying']];
+  let on=false,level=1,hp=5,score=0,keys=0,n=0,hero={x:180,y:400},aim={...hero},foes=[],shots=[],loot=[];
+  const rnd=()=>({x:30+Math.random()*300,y:50+Math.random()*250});
+  const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
+  function start(){foes=[];shots=[];loot=[];keys=0;hero={x:180,y:440};aim={...hero};if(level%3===0)foes.push({x:180,y:-30,hp:20,boss:1});on=true}
+  const move=e=>{const r=cv.getBoundingClientRect();aim={x:(e.clientX-r.left)*360/r.width,y:Math.max(60,Math.min(460,(e.clientY-r.top)*480/r.height-40))}};
+  cv.onpointerdown=e=>{if($('#gate').innerHTML)return;if(!on){if(hp<=0){hp=5;score=0;level=1}start()}cv.setPointerCapture(e.pointerId);move(e)};
+  cv.onpointermove=e=>{if(e.buttons)move(e)};
+  function gate(){
+    on=false;const[q,a,b]=GATES[(level-1)%3];
+    $('#gate').innerHTML=`<div class="card"><b>Security gate</b>${q}<br></div>`;
+    [[a,1],[b,0]].sort(()=>Math.random()-.5).forEach(([t,ok])=>{const btn=document.createElement('button');btn.className='btn';btn.textContent=t;$('#gate .card').append(btn);
+      btn.onclick=()=>{if(ok){score+=100;hp=Math.min(5,hp+1);data.xp=(data.xp||0)+10;save()}else hp--;$('#gate').innerHTML='';level++;if(hp>0)start();else{data.best=Math.max(data.best||0,score);save()}}});
+  }
+  const text=(t,x,y,s)=>{g.font=s+'px sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(t,x,y)};
+  function loop(){
+    if(!cv.isConnected)return;requestAnimationFrame(loop);
+    const zone=ZONES[(level-1)%3];g.fillStyle=zone[1];g.fillRect(0,0,360,480);
+    if(on){
+      n++;const dx=aim.x-hero.x,dy=aim.y-hero.y,d=Math.hypot(dx,dy),v=Math.min(d,4.5);
+      if(d){hero.x+=dx/d*v;hero.y+=dy/d*v}
+      if(n%Math.max(30,80-level*7)===0)foes.push({x:Math.random()<.5?-20:380,y:Math.random()*300,hp:1});
+      if(n%90===0&&keys+loot.length<5)loot.push(rnd());
+      const t=foes.slice().sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))[0];
+      if(t&&n%16===0){const a=Math.atan2(t.y-hero.y,t.x-hero.x);shots.push({x:hero.x,y:hero.y,vx:Math.cos(a)*7,vy:Math.sin(a)*7})}
+      shots=shots.filter(s=>{s.x+=s.vx;s.y+=s.vy;const f=foes.find(f=>near(f,s,f.boss?34:18));if(f){if(--f.hp<1){foes.splice(foes.indexOf(f),1);score+=f.boss?200:10}return false}return s.x>0&&s.x<360&&s.y>0&&s.y<480});
+      foes=foes.filter(f=>{const a=Math.atan2(hero.y-f.y,hero.x-f.x),sp=f.boss?.6:.8+level*.12;f.x+=Math.cos(a)*sp;f.y+=Math.sin(a)*sp;
+        if(near(f,hero,f.boss?36:22)){hp--;if(f.boss){f.x=180;f.y=-30;return true}return false}return true});
+      loot=loot.filter(k=>near(k,hero,26)?(keys++,false):true);
+      if(keys>=5&&!foes.some(f=>f.boss)&&near(hero,{x:180,y:70},30))gate();
+      if(hp<=0){on=false;data.best=Math.max(data.best||0,score);save()}
+    }
+    loot.forEach(k=>text('🔑',k.x,k.y+8,24));
+    if(keys>=5)text('🌀',180,84,44);
+    foes.forEach(f=>text(f.boss?'👹':'👾',f.x,f.y+10,f.boss?58:28));
+    g.fillStyle='#22e4ff';shots.forEach(s=>g.fillRect(s.x-3,s.y-3,6,6));
+    text('🦸',hero.x,hero.y+12,34);
+    text(`${zone[0]} · Level ${level}`,180,20,15);text(`${'❤️'.repeat(Math.max(0,hp))}  🔑 ${keys}/5  ⭐ ${score}`,180,42,15);
+    if(!on&&!$('#gate').innerHTML){text(hp<=0?'Game over':'Tap to start',180,230,28);text('Best '+(data.best||0),180,265,18)}
+  }
+  loop();
+}
+addEventListener('hashchange',extra);extra();
+})();
+</script>
+<script>
+(()=>{
+const app=$('#app');
+const win=(id,msg)=>{const l=data.labs||(data.labs=[]);if(!l.includes(id)){l.push(id);data.xp=(data.xp||0)+50;save()}$('#res').textContent=msg+' ✓ XP: '+data.xp};
+const shell=(title,body)=>{app.innerHTML=`<h2>${title}</h2>${body}<p id="res" class="card">Complete the task to earn 50 XP.</p><a class="btn" href="#world">Back to Cyber World</a>`};
+const add=(box,text,fn)=>{const b=document.createElement('button');b.className='btn';b.textContent=text;b.onclick=()=>fn(b);$(box).append(b);return b};
+const LABS={
+password(){
+  shell('🔑 Password Lab','<p>Task: build a strong passphrase. Never type a real password here. Nothing is saved or sent.</p><input id="pw" autocomplete="off" placeholder="Practice passphrase"><progress id="bar" max="5" value="0"></progress><p id="tips"></p>');
+  $('#pw').oninput=e=>{const v=e.target.value;
+    const common=/password|1234|qwerty|admin/i.test(v);
+    const checks=[[v.length>=12,'use 12+ characters'],[v.length>=16,'reach 16+ characters'],[new Set(v.toLowerCase()).size>=8,'use more different characters'],[/[^a-z]/i.test(v),'add separators or numbers'],[v&&!common,'avoid common patterns']];
+    let n=checks.filter(c=>c[0]).length;if(common)n=Math.min(n,1);
+    $('#bar').value=n;$('#tips').textContent=['Very weak','Weak','Weak','Fair','Good','Strong'][n]+'. '+checks.filter(c=>!c[0]).map(c=>c[1]).join(', ');
+    if(n===5)win('password','Strong passphrase!')};
+},
+encryption(){
+  shell('🔐 Encryption Lab','<p>Caesar cipher (a learning toy, not secure). Task: decrypt <b>FBEHU</b>, which was made with key 3.</p><input id="txt" placeholder="Text" value="FBEHU"> Key <input id="key" type="number" min="1" max="25" value="1"><div id="ops"></div><h3 id="outv"></h3>');
+  const run=dir=>{const k=(((+$('#key').value||0)*dir)%26+26)%26;
+    const out=$('#txt').value.replace(/[a-z]/gi,c=>{const base=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-base+k)%26+base)});
+    $('#outv').textContent=out;if(out.toUpperCase()==='CYBER')win('encryption','Decrypted!')};
+  add('#ops','Encrypt',()=>run(1));add('#ops','Decrypt',()=>run(-1));
+},
+defense(){
+  shell('🛡️ Firewall Lab','<p>Task: allow only what the school website needs, block the rest, then test.</p><div id="rules"></div><div id="ops"></div><div id="log"></div>');
+  const R=[['HTTPS 443 (website)',1],['Telnet 23 (old, unencrypted)',0],['Database 3306 from internet',0],['Remote desktop 3389 from anyone',0]];
+  const state=R.map(()=>true);
+  R.forEach(([name],i)=>add('#rules',`ALLOW · ${name}`,b=>{state[i]=!state[i];b.textContent=`${state[i]?'ALLOW':'BLOCK'} · ${name}`}));
+  add('#ops','▶ Test traffic',()=>{let ok=0;$('#log').innerHTML=R.map(([name,need],i)=>{const good=state[i]===!!need;ok+=good;return `<p>${good?'✅':'❌'} ${name}: ${state[i]?'passed':'blocked'}</p>`}).join('');
+    if(ok===R.length)win('defense','Network protected!');else $('#res').textContent='Some rules are wrong. Adjust and test again.'});
+},
+threat(){
+  const M=[['From: help@paypa1-secure.example. "Account locked! Verify in 1 hour."',1,'Look-alike sender and time pressure.'],['Your teacher posts homework in the usual class app.',0,'Expected message in a known place.'],['"You won a phone! Pay a small delivery fee."',1,'A surprise prize that asks for money.'],['A caller asks for the code just sent to your phone.',1,'Codes must never be shared.']];
+  let i=0,right=0;
+  shell('⚠️ Threat Detection Lab','<p>Task: classify all 4 examples correctly.</p><div class="card" id="mail"></div><div id="ops"></div><p id="why"></p>');
+  const show=()=>$('#mail').textContent=M[i][0];
+  const pick=v=>{if(i>=M.length)return;const ok=v===M[i][1];right+=ok;$('#why').textContent=(ok?'Correct. ':'Wrong. ')+M[i][2];
+    if(++i<M.length)return show();
+    if(right===4)win('threat','Perfect detection!');else{$('#res').textContent=`Score ${right}/4. Try again.`;add('#ops','Restart',()=>LABS.threat())}};
+  add('#ops','🚩 Suspicious',()=>pick(1));add('#ops','✅ Looks safe',()=>pick(0));show();
+},
+forensics(){
+  shell('🔎 Forensics Lab','<p>Fictional case: the school club account posted a fake message at 02:14. Task: open the evidence, then pick the best conclusion.</p><div id="ev"></div><p id="clue" class="card">No evidence opened.</p><h3>Conclusion</h3><div id="ops"></div>');
+  const seen=new Set();
+  [['Login log','02:10 successful login from an unknown device after 6 failed tries.'],['Email inbox','01:55 a fake "reset your password" email was opened and its link clicked.'],['Member list','All members were given the same password last year.']].forEach(([t,v],i)=>add('#ev',t,()=>{seen.add(i);$('#clue').textContent=v}));
+  [['Likely stolen through phishing',1],['The club president did it',0],['The app has a virus',0]].forEach(([t,ok])=>add('#ops',t,()=>{
+    if(seen.size<3)return $('#res').textContent='Open all the evidence first.';
+    if(ok)win('forensics','Good reasoning! Next: reset the password and turn on MFA.');else $('#res').textContent='The evidence does not show that.'}));
+}};
+function lab(){const f=LABS[location.hash.slice(1)];if(f)f()}
+addEventListener('hashchange',lab);lab();
+})();
+</script>
+<script>
+(()=>{
+const app=$('#app');
+const L=()=>data.lessons||[],X=()=>data.xp||0,B=()=>(data.labs||[]).length;
+const full=()=>[0,1,2,3,4,5,6,7].some(c=>[0,1,2,3].every(i=>L().includes(c+'-'+i)));
+// icon, name, how to earn, current, target
+const BADGES=[['👣','First Step','Pass 1 lesson quiz',()=>L().length,1],['📘','Chapter Champion','Finish all 4 quizzes of a chapter',()=>+full(),1],['🎓','Scholar','Pass 16 lesson quizzes',()=>L().length,16],['🏛️','Graduate','Pass all 32 lesson quizzes',()=>L().length,32],['🧪','Lab Rookie','Complete 1 lab',B,1],['🛡️','Lab Master','Complete all 5 labs',B,5],['⚡','XP Hunter','Earn 500 XP',X,500],['🦸','Cyber Guardian','Score 500 in the game',()=>data.best||0,500]];
+const RANKS=['Cadet','Defender','Analyst','Specialist','Guardian'];
+function certificate(){
+  const c=document.createElement('canvas');c.width=1200;c.height=850;const g=c.getContext('2d');
+  g.fillStyle='#030a1c';g.fillRect(0,0,1200,850);g.strokeStyle='#22e4ff';g.lineWidth=8;g.strokeRect(30,30,1140,790);g.strokeStyle='#1677ff';g.lineWidth=2;g.strokeRect(50,50,1100,750);
+  const t=(s,y,size,color='#e6f4ff')=>{g.font=`bold ${size}px sans-serif`;g.textAlign='center';g.fillStyle=color;g.fillText(s,600,y,1040)};
+  t('🌐 CYBERVERSE',150,54,'#22e4ff');t('Certificate of Completion',250,60);t('This certifies that',340,28);t(data.name,430,70,'#22e4ff');
+  t('completed 8 chapters and 32 lesson quizzes in cybersecurity basics',520,30);t(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),600,28);
+  t('M Ali Mehdi Hashmi × Al Hashmi Gaming Studio',700,32);t('A learning certificate, not an accredited qualification',760,20,'#8fb0d8');
+  return c.toDataURL('image/png');
+}
+function show(){
+  const page=location.hash.slice(1),level=Math.min(4,Math.floor(X()/200));
+  $('#nav').insertAdjacentHTML('beforeend',`<a href="#achievements" class="${page==='achievements'?'on':''}">🏆 Awards</a>`);
+  if(page==='dashboard')app.insertAdjacentHTML('beforeend',`<p><a class="btn" href="#achievements">Rank: ${RANKS[level]} · View awards</a></p>`);
+  if(page!=='achievements')return;
+  const got=BADGES.filter(b=>b[3]()>=b[4]).length;
+  app.innerHTML=`<h2>🏆 Achievements</h2><div class="card"><b>Level ${level+1}: ${RANKS[level]}</b>${X()} XP${level<4?` · ${(level+1)*200-X()} XP to next level`:' · Top rank'}<progress max="200" value="${level<4?X()%200:200}"></progress>${got} of 8 badges</div><br>
+  <div class="grid">${BADGES.map(b=>{const n=Math.min(b[3](),b[4]),on=n>=b[4];return `<div class="card" style="${on?'border-color:var(--cyan);box-shadow:0 0 16px #22e4ff66':'opacity:.55'}"><i>${on?b[0]:'🔒'}</i><b>${b[1]}</b>${b[2]}<br>${n}/${b[4]}</div>`}).join('')}</div>
+  <h2>Certificate</h2><div id="cert"></div>`;
+  const box=$('#cert');
+  if(L().length<32)box.textContent=`Locked: pass all 32 lesson quizzes to unlock it (${L().length}/32).`;
+  else if(!data.name)box.innerHTML='<a class="btn" href="#dashboard">Save your name first</a>';
+  else{const url=certificate();box.innerHTML=`<img alt="Your certificate" style="width:100%" src="${url}"><p><a class="btn" download="cyberverse-certificate.png" href="${url}">Download</a></p><p>If download does not work, long-press the image or open this file in Chrome.</p>`}
+}
+addEventListener('hashchange',show);show();
+})();
+</script>
+</body></html>
